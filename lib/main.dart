@@ -1,10 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:guideme_app/screens/admin/admin_page.dart';
+import 'package:guideme_app/screens/auth/forgot_password.dart';
+import 'package:provider/provider.dart';
+import 'package:guideme_app/provider/auth_provider.dart';
+import 'package:guideme_app/screens/auth/login.dart';
+import 'package:guideme_app/screens/auth/register.dart';
 import 'package:guideme_app/screens/auth/splash_screen.dart';
 import 'package:guideme_app/screens/home/home_page.dart';
 
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
-  runApp(const MyApp());
+  final authProvider = AuthProvider();
+  await authProvider.restoreSession();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: authProvider),
+        // tambahkan provider lain di sini
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -18,32 +36,19 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF5ABB4D)),
         scaffoldBackgroundColor: const Color(0xFFEEEEEE),
+        useMaterial3: true,
       ),
-      home: SplashScreen(
-        onSplashComplete: (context) {
-          Navigator.pushReplacement(
-            context,
-            PageRouteBuilder(
-              transitionDuration: const Duration(milliseconds: 700),
-              pageBuilder: (_, __, ___) => const HomePage(),
-              transitionsBuilder: (_, animation, __, child) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0.0, 1.0),
-                      end: Offset.zero,
-                    ).animate(
-                      CurvedAnimation(parent: animation, curve: Curves.easeInOut),
-                    ),
-                    child: child,
-                  ),
-                );
-              },
-            ),
-          );
-        },
-      ),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+        '/login': (context) => const LoginScreen(),
+        '/register': (context) => const Register(),
+        //'/verify-email':    (context) => const VerifyEmailScreen(),
+       '/forgot-password': (context) => const ForgotPasswordPage(),
+       //'/change-password': (context) => const ForgotPasswordPage(),
+        '/admin': (context) => const AdminPage(),
+        '/home': (context) => const HomePage(),
+      },
     );
   }
 }

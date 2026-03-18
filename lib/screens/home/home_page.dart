@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:guideme_app/core/utils/app_colors.dart';
 import 'package:guideme_app/data/model/dummy_data.dart';
+import 'package:guideme_app/screens/auth/Login.dart';
 import 'package:guideme_app/screens/home/widgets/bottom_nav_bar.dart';
 import 'package:guideme_app/screens/home/widgets/category_section.dart';
 import 'package:guideme_app/screens/home/widgets/home_carousel.dart';
 import 'package:guideme_app/screens/home/widgets/home_search_bar.dart';
 import 'package:guideme_app/screens/home/widgets/horizontal_card_list.dart';
+import 'package:guideme_app/screens/profile/profile_screen.dart';
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -148,15 +150,24 @@ class _HomePageState extends State<HomePage>
       drawer: _buildDrawer(),
       body: _buildBody(),
       bottomNavigationBar: CustomBottomNavBar(
-        selectedTab: NavTab.home,
-        isLoggedIn: _isLoggedIn,
-        onTabChanged: (tab) {
-          if (tab == NavTab.profile) {
-            // Navigasi ke login / profil ditangani di sini
-            // Navigator.push(context, ...);
-          }
-        },
-      ),
+  selectedTab: NavTab.home,
+  isLoggedIn: _isLoggedIn,
+  onTabChanged: (tab) {
+    if (tab == NavTab.profile) {
+      if (_isLoggedIn) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ProfileScreen ()),
+        );
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+        );
+      }
+    }
+  },
+),
     );
   }
 

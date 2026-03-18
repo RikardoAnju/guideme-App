@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
-import 'Login.dart';
+import 'package:guideme_app/screens/shared/widgets/custom_toast.dart';
+import 'package:provider/provider.dart';
+import 'package:guideme_app/provider/auth_provider.dart';
+
+
 
 class Register extends StatefulWidget {
   const Register({super.key});
@@ -40,7 +44,7 @@ class RegisterState extends State<Register> {
     return RegExp(pattern).hasMatch(password);
   }
 
-  void _registerUser() {
+  Future<void> _registerUser() async {
     List<String> errors = [];
 
     if (_firstNameController.text.isEmpty)       errors.add('First Name harus diisi');
@@ -54,74 +58,58 @@ class RegisterState extends State<Register> {
     if (selectedGender == null)                   errors.add('Jenis kelamin harus dipilih');
 
     if (errors.isNotEmpty) {
-      _showErrorDialog(errors);
+      CustomToast.show(context, message: errors.join('\n'), isError: true);
       return;
     }
 
     if (!isValidPassword(_passwordController.text)) {
-      _showErrorDialog([
-        'Password minimal 8 karakter, mengandung huruf besar, huruf kecil, dan angka',
-      ]);
+      CustomToast.show(
+        context,
+        message: 'Password minimal 8 karakter, huruf besar, huruf kecil, dan angka',
+        isError: true,
+      );
       return;
     }
 
     if (_passwordController.text != _confirmPasswordController.text) {
-      _showErrorDialog(['Password tidak cocok']);
+      CustomToast.show(context, message: 'Password tidak cocok', isError: true);
       return;
     }
 
-    // TODO: Hubungkan ke backend
-    _showSuccessDialog('Registrasi berhasil!');
-  }
+    setState(() => _isLoading = true);
 
-  void _showSuccessDialog(String message) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        title: const Text(
-          'Sukses!',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
-        ),
-        content: Text(message, textAlign: TextAlign.center),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginScreen()),
-              );
-            },
-            child: const Text('OK'),
-          ),
-        ],
-      ),
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.register(
+      firstName:   _firstNameController.text.trim(),
+      lastName:    _lastNameController.text.trim(),
+      username:    _usernameController.text.trim(),
+      email:       _emailController.text.trim(),
+      password:    _passwordController.text,
+      phoneNumber: _phoneNumberController.text.trim(),
+      gender:      selectedGender!,
+      address:     _addressController.text.trim(),
     );
-  }
 
-  void _showErrorDialog(List<String> messages) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text(
-          'Terjadi Kesalahan',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: messages.map((msg) => Text('- $msg')).toList(),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
+    setState(() => _isLoading = false);
+    if (!mounted) return;
+
+    if (success) {
+      CustomToast.show(
+        context,
+        message: 'Registrasi berhasil! Silakan cek email untuk verifikasi.',
+        isError: false,
+        duration: const Duration(seconds: 3),
+      );
+      await Future.delayed(const Duration(seconds: 3));
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/login');
+    } else {
+      CustomToast.show(
+        context,
+        message: authProvider.errorMessage ?? 'Registrasi gagal',
+        isError: true,
+      );
+    }
   }
 
   @override
@@ -147,7 +135,7 @@ class RegisterState extends State<Register> {
               left: 20,
               child: IconButton(
                 icon: const Icon(Icons.arrow_back, color: Colors.white, size: 30),
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
               ),
             ),
             Column(
@@ -289,8 +277,9 @@ class RegisterState extends State<Register> {
                                   ),
                           ),
                         ),
+                        const SizedBox(height: 10),
                         TextButton(
-                          onPressed: () => Navigator.pop(context),
+                          onPressed: () => Navigator.pushReplacementNamed(context, '/login'),
                           child: const Text("Already have an account? Login here"),
                         ),
                       ],

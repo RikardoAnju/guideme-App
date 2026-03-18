@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guideme_app/core/utils/app_colors.dart';
-
+import 'package:guideme_app/core/utils/icon_assets.dart';
 
 /// Enum pilihan tab pada bottom navigation bar.
 enum NavTab { home, profile }
@@ -40,13 +40,13 @@ class CustomBottomNavBar extends StatelessWidget {
       child: Row(
         children: [
           _NavItem(
-            icon: Icons.home_rounded,
+            imagePath: IconImages.home,
             label: 'Home',
             isSelected: selectedTab == NavTab.home,
             onTap: () => onTabChanged(NavTab.home),
           ),
           _NavItem(
-            icon: isLoggedIn ? Icons.person_rounded : Icons.login_rounded,
+            imagePath: isLoggedIn ? IconImages.user : IconImages.user,
             label: isLoggedIn ? 'Profil' : 'Masuk',
             isSelected: selectedTab == NavTab.profile,
             onTap: () => onTabChanged(NavTab.profile),
@@ -58,15 +58,14 @@ class CustomBottomNavBar extends StatelessWidget {
 }
 
 // ── Item tunggal nav bar ───────────────────────────────────────────────────────
-
 class _NavItem extends StatelessWidget {
-  final IconData icon;
+  final String imagePath;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _NavItem({
-    required this.icon,
+    required this.imagePath,
     required this.label,
     required this.isSelected,
     required this.onTap,
@@ -84,10 +83,11 @@ class _NavItem extends StatelessWidget {
         highlightColor: Colors.transparent,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Icon(
-            icon,
+          child: Image.asset(
+            imagePath,
+            width: isSelected ? 30 : 26,
+            height: isSelected ? 30 : 26,
             color: isSelected ? Colors.white : Colors.white60,
-            size: isSelected ? 30 : 26,
           ),
         ),
       ),
